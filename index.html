@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entropy Calculator</title>
+    <!-- Link to PyScript CSS and JS -->
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css" />
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+    <style>
+        body { font-family: sans-serif; background: #1a1a1a; color: #00ff41; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .calc-card { background: #222; padding: 20px; border-radius: 10px; border: 1px solid #444; width: 350px; }
+        input { width: 90%; padding: 10px; margin: 10px 0; background: #000; color: #00ff41; border: 1px solid #00ff41; }
+        button { background: #00ff41; color: #000; border: none; padding: 10px; cursor: pointer; width: 100%; font-weight: bold; margin-bottom: 5px; }
+        button:hover { background: #008f11; }
+        #output { margin-top: 20px; white-space: pre-wrap; font-family: monospace; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <h1>Entropy Calculator</h1>
+    <div class="calc-card">
+        <label>Input Number:</label>
+        <input type="number" id="num_input" value="42">
+        
+        <button py-click="run_collatz">Collatz Depth</button>
+        <button py-click="run_chaos">Logistic Chaos</button>
+        <button py-click="run_prime">Next Prime Gap</button>
+        <button py-click="run_hash">Quantum Hash</button>
+        
+        <div id="output">Result will appear here...</div>
+    </div>
+
+    <!-- This is where your Python logic lives -->
+    <script type="py">
+        import math
+        import time
+        import hashlib
+        from pyscript import document
+
+        def get_val():
+            return float(document.querySelector("#num_input").value)
+
+        def display(text):
+            document.querySelector("#output").innerText = str(text)
+
+        def run_collatz(event):
+            n = int(abs(get_val()))
+            count = 0
+            while n > 1:
+                n = n // 2 if n % 2 == 0 else 3 * n + 1
+                count += 1
+            display(f"Collatz Steps: {count}")
+
+        def run_chaos(event):
+            x = get_val()
+            r = 3.99
+            val = abs(math.sin(x))
+            for _ in range(15):
+                val = r * val * (1 - val)
+            display(f"Chaos Output: {round(val, 10)}")
+
+        def run_prime(event):
+            def is_prime(num):
+                if num < 2: return False
+                for i in range(2, int(num**0.5) + 1):
+                    if num % i == 0: return False
+                return True
+            n = int(abs(get_val()))
+            start = n
+            n += 1 # start looking from next number
+            while not is_prime(n):
+                n += 1
+            display(f"Distance to next prime: {n - start}")
+
+        def run_hash(event):
+            val = get_val()
+            combined = str(val + time.time()).encode()
+            h = hashlib.sha256(combined).hexdigest()
+            fragment = int(h[:6], 16)
+            display(f"Hash Signature: {fragment}")
+    </script>
+</body>
+</html>
